@@ -48,6 +48,11 @@ class Command(BaseCommand):
             action="store_true",
             help="Solo escribir a las areas que tengan hallazgos vencidos o por vencer.",
         )
+        parser.add_argument(
+            "--solo-encargados-generales",
+            action="store_true",
+            help="Enviar solo a las areas cuyo encargado sea general.",
+        )
         parser.add_argument("--cliente", help="Enviar solo a esta empresa (id).")
         parser.add_argument("--area", help="Enviar solo a esta area (id).")
         parser.add_argument(
@@ -75,7 +80,11 @@ class Command(BaseCommand):
                 "  Para ver que se enviaria sin enviar: agregar --dry-run."
             )
 
-        destinatarios = self._destinatarios(opciones["cliente"], opciones["area"])
+        destinatarios = self._destinatarios(
+            opciones["cliente"],
+            opciones["area"],
+            solo_generales=opciones["solo_encargados_generales"],
+        )
 
         self.stdout.write("")
         self.stdout.write(self.style.MIGRATE_HEADING(
@@ -181,7 +190,7 @@ class Command(BaseCommand):
         except ValueError:
             raise CommandError(f"--fecha invalido: '{valor}'. Formato esperado: YYYY-MM-DD.")
 
-    def _destinatarios(self, cliente_id, area_id):
+    def _destinatarios(self, cliente_id, area_id, solo_generales=False):
         """Asignaciones con WhatsApp cargado, con el area y la empresa resueltas."""
         qs = (
             AreasProfile.objects.exclude(telefono_whatsapp="")
@@ -189,6 +198,8 @@ class Command(BaseCommand):
             .select_related("area", "area__cliente", "user")
             .order_by("area__cliente__nombre", "area__detalle")
         )
+        if solo_generales is True:
+            qs = qs.filter(es_encargado_general=True)
         if cliente_id:
             qs = qs.filter(area__cliente_id=str(cliente_id))
         if area_id:
