@@ -19,7 +19,7 @@ DIAS_POR_VENCER = 5
 MAX_EJEMPLOS = 3
 MAX_CARACTERES_HALLAZGO = 100
 DIAS_ENLACE_PUBLICO = 14
-CONTACTO_WHATSAPP = "Ante cualquier consulta, escribir a Neri Almada: +54 9 3757 67-7124"
+CONTACTO_WHATSAPP = "Ante cualquier consulta, escribir a Neri Almada: https://wa.me/5493757677124"
 
 
 class SeleccionEmpresaAreaInvalida(ValueError):
