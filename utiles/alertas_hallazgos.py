@@ -19,6 +19,7 @@ DIAS_POR_VENCER = 5
 MAX_EJEMPLOS = 3
 MAX_CARACTERES_HALLAZGO = 100
 DIAS_ENLACE_PUBLICO = 14
+CONTACTO_WHATSAPP = "Ante cualquier consulta, escribir a Neri Almada: +54 9 3757 67-7124"
 
 
 class SeleccionEmpresaAreaInvalida(ValueError):
@@ -101,6 +102,7 @@ def _formatear_mensaje(
     ]
     if not vencidos and not por_vencer:
         lineas.append("No hay hallazgos abiertos con vencimiento en este período.")
+        lineas.extend(["", CONTACTO_WHATSAPP])
         return "\n".join(lineas)
 
     ejemplos = []
@@ -124,6 +126,7 @@ def _formatear_mensaje(
     omitidos = len(vencidos) + len(por_vencer) - len(ejemplos)
     if omitidos:
         lineas.append(f"… y {omitidos} más.")
+    lineas.extend(["", CONTACTO_WHATSAPP])
     return "\n".join(lineas)
 
 
