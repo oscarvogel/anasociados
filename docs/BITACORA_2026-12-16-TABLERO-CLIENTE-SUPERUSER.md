@@ -105,29 +105,55 @@ del runner (`Cliente`, `Area`, `Movimientos`, `Profile`):
 | `test_superusuario_plazo_promedio_respeta_el_cliente_elegido` | `promedio_general` y `plazo_promedio_clientes` usan el cliente elegido |
 | `test_superusuario_tareas_respetan_el_cliente_elegido` | el top 10 de `tareas` filtra por el cliente elegido |
 
-Comando ejecutado contra **MySQL de pruebas local** (WSL, base `an_test`
-en el puerto 3307; el runner crea y borra `test_an_test`), sin tocar
+Comandos ejecutados contra **MariaDB 11.8.6 de pruebas local** (WSL, base
+`an_test` en el puerto 3307; el runner crea y borra `test_an_test`), sin tocar
 producción:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py test home --noinput -v 1
+.\.venv\Scripts\python.exe manage.py test --noinput -v 1
 ```
 
-Resultado: **13 tests, OK** (los 7 nuevos más los 6 existentes de `home`).
+Resultados:
+
+- `home`: **13 tests, OK** (los 7 nuevos más los 6 existentes).
+- Suite completa: **115 tests, OK** (129 s).
+
+## Despliegue y verificación en producción
+
+- Rama: `fix/tablero-cliente-superuser`.
+- Commit del arreglo: `782599c`; bitácora: `6f7c48a`.
+- PR: #6 (`fix: el tablero respeta el cliente elegido por el superusuario`),
+  mergeado a `main` el 16/12/2026 18:39 con merge commit `4706693`.
+- Deploy en `/var/www/an` (VPS `anasociados`):
+
+```bash
+cd /var/www/an
+git pull --ff-only origin main
+systemctl restart an.service
+```
+
+  El pull entró fast-forward de `963f387` a `4706693` y el servicio quedó
+  `active`. No hubo migraciones.
+
+- Verificación en producción llamando a la vista desplegada
+  `home.views.index` con el usuario `neri` (superusuario) y leyendo el
+  `var datos` del HTML real:
+
+| GET | Cumplido | Gestión en Curso | Incumplido | Coincide con ORM |
+|---|---:|---:|---:|---|
+| sin cliente | 749 | 21 | 558 | sí (todos) |
+| `cliente=cdc913dc` (Forestal Río Claro) | 356 | 20 | 241 | sí (cliente) |
+| `cliente=cdc913dc&area=8b6e8ce2` | 82 | 10 | 38 | sí (cliente+área) |
+
+  Promedios de plazo verificados: todos `25.631`, Forestal Río Claro
+  `24.8655`. El portal `https://portal.anasociados.com.ar/` respondió `302`
+  (redirección a login para anónimos, lo esperado).
 
 ## Pendientes
 
-- **Subir y desplegar** el cambio a producción; en esta tarea no se hizo
-  commit, push ni deploy.
-- **Verificación en producción después del despliegue:** entrar como
-  superusuario y comprobar que:
-  - *Todos los clientes* siga mostrando `749 / 21 / 558` (total 1328).
-  - Forestal Río Claro (`cdc913dc`) muestre `356 / 20 / 241` (total 617).
-  - Con un área elegida, el gráfico respete también el área.
-  - La lista de últimas tareas y el Plazo promedio cambien al cambiar de
-    cliente.
 - Un `cliente` inexistente en el GET sigue dando un gráfico vacío (no hay
   validación de existencia del cliente, solo de áreas); no se cambió porque
   queda fuera del alcance de este arreglo.
-- Los tests nuevos se corrieron localmente contra MySQL de pruebas; conviene
-  incluirlos en la corrida completa de la suite si se automatiza CI.
+- Los tests nuevos se corrieron localmente contra MariaDB de pruebas; conviene
+  incluirlos en una corrida automatizada de CI si se configura.
