@@ -32,11 +32,21 @@ def index(request):
   if request.user.is_superuser:
     cliente = 'Todos'
     nombre = 'Todos los clientes'
-    tareas = Movimientos.objects.all().order_by('-periodo')[:10]
     cliente_id = request.GET.get('cliente', None)
+    if cliente_id:
+      tareas = Movimientos.objects.filter(cliente=cliente_id).order_by('-periodo')[:10]
+    else:
+      tareas = Movimientos.objects.all().order_by('-periodo')[:10]
   else:
     nombre = cliente.nombre
     tareas = Movimientos.objects.filter(cliente=cliente).order_by('-periodo')[:10]
+
+  # Filtro efectivo de cliente para las consultas del tablero: el superusuario
+  # puede elegir uno por GET (o ver todos); el resto queda atado a su perfil.
+  if request.user.is_superuser:
+    cliente_filtro = cliente_id if cliente_id else 'Todos'
+  else:
+    cliente_filtro = cliente
   
   if cliente == 'Todos':
     clientes = Cliente.objects.all()
@@ -63,14 +73,14 @@ def index(request):
   #    cliente = cliente_id
     
   # Obtiene los datos de las tareas agrupadas por estado
-  tareas_por_estado = Movimientos.contar_tareas_por_estado_vista(cliente, area_id)
+  tareas_por_estado = Movimientos.contar_tareas_por_estado_vista(cliente_filtro, area_id)
   # Formatea los datos para Morris.js
   datos_grafico = [
         {"label": tarea["estado"], "value": tarea["cantidad"]}
         for tarea in tareas_por_estado
   ]
 
-  plazo_promedio_clientes, promedio_general = Movimientos.plazo_promedio(cliente)
+  plazo_promedio_clientes, promedio_general = Movimientos.plazo_promedio(cliente_filtro)
   emisiones = EmisionCarbono.calcular_emisiones(cliente_id)
     
   periodos = [item[0] for item in emisiones]
