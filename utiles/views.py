@@ -298,12 +298,20 @@ def hallazgos_publicos_subir(request):
     cliente_nombre = area.cliente.nombre if area and area.cliente else enlace.cliente_id
     area_detalle = area.detalle if area else enlace.area_id
 
-    # Telefono del responsable, si se conoce: sirve para saber de quien vino.
+    # Telefono del responsable del area, si se conoce: sirve para saber de quien vino.
+    # Se prioriza al encargado del area sobre el encargado general; si el area
+    # no tiene encargados del area, se cae a todos los telefonos como antes.
     asignaciones = AreasProfile.objects.filter(
         area_id=enlace.area_id,
         area__cliente_id=enlace.cliente_id,
-    ).exclude(telefono_whatsapp="").values_list("telefono_whatsapp", flat=True)
-    telefono_origen = sorted(set(asignaciones))[0] if asignaciones else ""
+    ).exclude(telefono_whatsapp="")
+    telefonos_encargado = asignaciones.filter(es_encargado_general=False).values_list(
+        "telefono_whatsapp", flat=True
+    )
+    telefonos = sorted(set(telefonos_encargado))
+    if not telefonos:
+        telefonos = sorted(set(asignaciones.values_list("telefono_whatsapp", flat=True)))
+    telefono_origen = telefonos[0] if telefonos else ""
 
     guardadas = []
     for archivo in archivos:

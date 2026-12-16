@@ -9,7 +9,7 @@ from utiles.notificaciones import WhatsAppClient, WhatsAppError
 class AreasProfileAdminForm(forms.ModelForm):
     class Meta:
         model = AreasProfile
-        fields = ('user', 'area', 'telefono_whatsapp')
+        fields = ('user', 'area', 'telefono_whatsapp', 'es_encargado_general')
 
     def clean(self):
         cleaned_data = super().clean()
@@ -51,7 +51,7 @@ class AreasProfileAdmin(admin.ModelAdmin):
     form = AreasProfileAdminForm
     # telefono_whatsapp a la vista: sin esto hay que abrir 8 filas una por
     # una para descubrir quien todavia no tiene numero cargado.
-    list_display = ('user', 'area', 'telefono_whatsapp_display')
+    list_display = ('user', 'area', 'telefono_whatsapp_display', 'es_encargado_general_display')
     search_fields = ('user__username', 'user__first_name', 'area__detalle', 'telefono_whatsapp')
     list_filter = ('user', 'area')
     list_per_page = 25
@@ -65,6 +65,10 @@ class AreasProfileAdmin(admin.ModelAdmin):
     def telefono_whatsapp_display(self, obj):
         return obj.telefono_whatsapp or "— sin cargar —"
 
+    @admin.display(description="Encargado general", ordering="es_encargado_general", boolean=True)
+    def es_encargado_general_display(self, obj):
+        return obj.es_encargado_general
+
     def get_actions(self, request):
         actions = super().get_actions(request)
         if not request.user.is_superuser:
@@ -74,7 +78,7 @@ class AreasProfileAdmin(admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
         if request.user.is_superuser:
-            return ('user', 'area', 'telefono_whatsapp')
+            return ('user', 'area', 'telefono_whatsapp', 'es_encargado_general')
         return ('user', 'area')
 
     @admin.action(description="Copiar WhatsApp a TODAS las áreas del usuario")

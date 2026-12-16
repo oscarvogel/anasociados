@@ -95,6 +95,13 @@ class AreaAssignmentForm(forms.Form):
         required=False,
         help_text="Número internacional, por ejemplo 5493764000000.",
     )
+    es_encargado_general = forms.BooleanField(
+        required=False,
+        initial=False,
+        label="Encargado general",
+        help_text="Recibe el resumen del area, pero no es el encargado del area: las notificaciones de evidencia siguen mostrando y avisando al encargado del area.",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
 
     def __init__(self, *args, cliente=None, **kwargs):
         super().__init__(*args, **kwargs)
