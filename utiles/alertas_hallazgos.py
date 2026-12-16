@@ -329,13 +329,18 @@ def notificar_responsable_rechazo(evidencia, movimiento):
     try:
         from usuarios.models import AreasProfile
 
+        asignaciones = AreasProfile.objects.filter(
+            area_id=movimiento.area_id,
+            area__cliente_id=movimiento.cliente_id,
+        ).exclude(telefono_whatsapp="")
         numeros = sorted(set(
-            AreasProfile.objects.filter(
-                area_id=movimiento.area_id,
-                area__cliente_id=movimiento.cliente_id,
-            ).exclude(telefono_whatsapp="")
+            asignaciones.filter(es_encargado_general=False)
             .values_list("telefono_whatsapp", flat=True)
         ))
+        if not numeros:
+            numeros = sorted(set(
+                asignaciones.values_list("telefono_whatsapp", flat=True)
+            ))
     except Exception:  # noqa: BLE001
         numeros = []
 

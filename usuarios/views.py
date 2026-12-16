@@ -277,10 +277,14 @@ def management_user_edit(request, user_id=None):
             AreasProfile.objects.filter(user=target_user)
             .select_related("area")
             .order_by("area__detalle")
-            .values("area_id", "telefono_whatsapp")
+            .values("area_id", "telefono_whatsapp", "es_encargado_general")
         )
         initial_assignments = [
-            {"area": item["area_id"], "telefono_whatsapp": item["telefono_whatsapp"]}
+            {
+                "area": item["area_id"],
+                "telefono_whatsapp": item["telefono_whatsapp"],
+                "es_encargado_general": item["es_encargado_general"],
+            }
             for item in initial_assignments
         ]
 
@@ -310,7 +314,11 @@ def management_user_edit(request, user_id=None):
             if client is not None and area.cliente_id != client.pk:
                 form.add_error("area", "El área debe pertenecer a la empresa seleccionada.")
                 break
-            assignments.append((area, cleaned_data.get("telefono_whatsapp", "")))
+            assignments.append((
+                area,
+                cleaned_data.get("telefono_whatsapp", ""),
+                cleaned_data.get("es_encargado_general", False),
+            ))
 
         if not any(form.errors for form in area_formset.forms):
             with transaction.atomic():
@@ -338,17 +346,19 @@ def management_user_edit(request, user_id=None):
                         existing_by_area[existing.area_id] = existing
 
                 retained_ids = []
-                for area, telefono in assignments:
+                for area, telefono, es_encargado_general in assignments:
                     existing = existing_by_area.pop(area.pk, None)
                     if existing:
                         existing.telefono_whatsapp = telefono
-                        existing.save(update_fields=("telefono_whatsapp",))
+                        existing.es_encargado_general = es_encargado_general
+                        existing.save(update_fields=("telefono_whatsapp", "es_encargado_general"))
                         retained_ids.append(existing.pk)
                     else:
                         created = AreasProfile.objects.create(
                             user=user,
                             area=area,
                             telefono_whatsapp=telefono,
+                            es_encargado_general=es_encargado_general,
                         )
                         retained_ids.append(created.pk)
 

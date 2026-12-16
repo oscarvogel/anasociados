@@ -27,6 +27,11 @@ class AreasProfile(models.Model):
         verbose_name="WhatsApp del encargado",
         help_text="Número internacional, por ejemplo 5493764000000.",
     )
+    es_encargado_general = models.BooleanField(
+        default=False,
+        verbose_name="Encargado general",
+        help_text="Recibe el resumen del area, pero no es el encargado del area: las notificaciones de evidencia siguen mostrando y avisando al encargado del area.",
+    )
 
     def __str__(self):
         return f"{self.user.username} - {self.area.detalle}"

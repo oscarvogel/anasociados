@@ -107,6 +107,14 @@
                 {% if form.telefono_whatsapp.help_text %}<small class="form-text text-muted">{{ form.telefono_whatsapp.help_text }}</small>{% endif %}
                 {% for error in form.telefono_whatsapp.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
               </div>
+              <div class="form-group">
+                <div class="form-check">
+                  {{ form.es_encargado_general }}
+                  {{ form.es_encargado_general.label_tag }}
+                </div>
+                {% if form.es_encargado_general.help_text %}<small class="form-text text-muted">{{ form.es_encargado_general.help_text }}</small>{% endif %}
+                {% for error in form.es_encargado_general.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
               {% if form.DELETE %}
                 <div class="form-group an-user-management__remove">
                   <label for="{{ form.DELETE.id_for_label }}">Quitar área</label>
@@ -139,6 +147,14 @@
           {{ form.telefono_whatsapp.label_tag }}
           {{ form.telefono_whatsapp }}
           {% if form.telefono_whatsapp.help_text %}<small class="form-text text-muted">{{ form.telefono_whatsapp.help_text }}</small>{% endif %}
+        </div>
+        <div class="form-group">
+          <div class="form-check">
+            {{ form.es_encargado_general }}
+            {{ form.es_encargado_general.label_tag }}
+          </div>
+          {% if form.es_encargado_general.help_text %}<small class="form-text text-muted">{{ form.es_encargado_general.help_text }}</small>{% endif %}
+          {% for error in form.es_encargado_general.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
         </div>
         {% if form.DELETE %}
           <div class="form-group an-user-management__remove">
