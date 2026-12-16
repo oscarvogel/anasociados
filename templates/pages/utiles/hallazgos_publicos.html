@@ -148,7 +148,7 @@
             @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         }
     .upload {
-            margin-top: 26px; padding: 20px 22px;
+            margin: 0 0 18px; padding: 20px 22px;
             background: var(--white); border: 1px solid var(--line);
             border-radius: 14px;
         }
@@ -262,34 +262,6 @@
             </section>
 
             <div id="contenido" hidden>
-                <section class="stats" aria-label="Totales del resumen">
-                    <article class="stat overdue">
-                        <div><div class="stat-label">Vencidos</div><div class="stat-help">Requieren seguimiento</div></div>
-                        <div class="stat-number" id="total-vencidos">0</div>
-                    </article>
-                    <article class="stat upcoming">
-                        <div><div class="stat-label">Por vencer</div><div class="stat-help">Dentro de los próximos cinco días</div></div>
-                        <div class="stat-number" id="total-por-vencer">0</div>
-                    </article>
-                </section>
-
-                <div class="groups">
-                    <section class="group" aria-labelledby="vencidos-heading">
-                        <header class="group-head">
-                            <h2 class="group-title" id="vencidos-heading"><span class="group-mark" aria-hidden="true"></span>Vencidos</h2>
-                            <span class="group-count" id="count-vencidos">0</span>
-                        </header>
-                        <div class="finding-list" id="lista-vencidos"></div>
-                    </section>
-                    <section class="group upcoming-group" aria-labelledby="por-vencer-heading">
-                        <header class="group-head">
-                            <h2 class="group-title" id="por-vencer-heading"><span class="group-mark" aria-hidden="true"></span>Próximos a vencer</h2>
-                            <span class="group-count" id="count-por-vencer">0</span>
-                        </header>
-                        <div class="finding-list" id="lista-por-vencer"></div>
-                    </section>
-                </div>
-
                 <section class="upload" aria-labelledby="upload-heading">
                     <h2 class="group-title" id="upload-heading"><span class="group-mark" aria-hidden="true"></span>Subir evidencia</h2>
                     <p class="upload-help">
@@ -326,7 +298,36 @@
                     </label>
                     <button type="button" id="upload-enviar" class="btn-enviar">Enviar evidencia</button>
                     <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+                </section>
+
+                <section class="stats" aria-label="Totales del resumen">
+                    <article class="stat overdue">
+                        <div><div class="stat-label">Vencidos</div><div class="stat-help">Requieren seguimiento</div></div>
+                        <div class="stat-number" id="total-vencidos">0</div>
+                    </article>
+                    <article class="stat upcoming">
+                        <div><div class="stat-label">Por vencer</div><div class="stat-help">Dentro de los próximos cinco días</div></div>
+                        <div class="stat-number" id="total-por-vencer">0</div>
+                    </article>
+                </section>
+
+                <div class="groups">
+                    <section class="group" aria-labelledby="vencidos-heading">
+                        <header class="group-head">
+                            <h2 class="group-title" id="vencidos-heading"><span class="group-mark" aria-hidden="true"></span>Vencidos</h2>
+                            <span class="group-count" id="count-vencidos">0</span>
+                        </header>
+                        <div class="finding-list" id="lista-vencidos"></div>
+                    </section>
+                    <section class="group upcoming-group" aria-labelledby="por-vencer-heading">
+                        <header class="group-head">
+                            <h2 class="group-title" id="por-vencer-heading"><span class="group-mark" aria-hidden="true"></span>Próximos a vencer</h2>
+                            <span class="group-count" id="count-por-vencer">0</span>
+                        </header>
+                        <div class="finding-list" id="lista-por-vencer"></div>
+                    </section>
                 </div>
+
                 <footer class="footer">
                     <span>La lista refleja el estado actual de los hallazgos al momento de abrir este enlace.</span>
                     <span>Enlace válido hasta <strong id="vence"></strong>.</span>
